@@ -34,6 +34,8 @@ export async function tick(pg: SqlDb, today: DateStr, nowMs: number, log: (m: st
     // Serverless instances may race to roll forward; only one wins, the rest skip.
     const { rows: lock } = await tx.query<{ ok: boolean }>(`SELECT pg_try_advisory_xact_lock(4242) AS ok`);
     if (!lock[0]?.ok) return { skipped: true, newFlights: 0, newBookings: 0, purgedBookings: 0 };
+    // Catching up after a long gap purges weeks of history in one statement; hosted Postgres would time it out.
+    await tx.query(`SET LOCAL statement_timeout = 0`);
     const fresh = await readState(tx);
     if (fresh.last_tick_date >= today) return { skipped: true, newFlights: 0, newBookings: 0, purgedBookings: 0 };
     // 1. Extend schedules if the lookahead is running out.

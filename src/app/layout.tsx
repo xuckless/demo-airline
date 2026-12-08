@@ -10,7 +10,10 @@ const sans = Geist({ variable: "--font-sans", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(
+    process.env.SITE_URL ??
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
+  ),
   title: { default: `${brand.name} — Flights across Canada, the U.S. and the sun`, template: `%s · ${brand.name}` },
   description: `${brand.tagline} Book flights through our Toronto, Montréal and Vancouver hubs.`,
   applicationName: brand.name,
